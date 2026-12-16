@@ -21,7 +21,7 @@
   --type-caves:#9B7DC4;--type-urban:#C4524A;--type-scenic:#D4A843;
   --type-river:#5BA8C4;--type-lava:#C4704A;--type-waterfall:#6ABCD4;
   /* Layout */
-  --nav-h:72px;--r:16px;
+  --nav-h:0px;--r:16px;
   /* Fonts — SF Pro first, then Inter */
   --font:-apple-system,'SF Pro Display','SF Pro Text','Inter',BlinkMacSystemFont,'Segoe UI',sans-serif;
 }

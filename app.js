@@ -643,7 +643,7 @@ async function _sbSignIn(email,pw,showErr){
 }
 async function _sbSignUp(username,email,pw,showErr){
   try{
-    const {data,error}=await db.auth.signUp({email,password:pw,options:{data:{username}}});
+    const {data,error}=await db.auth.signUp({email,password:pw,options:{data:{username},emailRedirectTo:_LIVE_APP_URL}});
     if(error){showErr(error.message||'Sign up failed.');return false;}
     if(!data.session){
       showErr('Account created — check your email to confirm, then sign in.');
@@ -653,7 +653,7 @@ async function _sbSignUp(username,email,pw,showErr){
     try{await db.from('profiles').insert({id:data.user.id,username});}catch(e){console.warn('profile insert:',e);}
     await _sbLoadCurrentUser(data.user);
     _hideLoginScreen();
-    if(!_appInitialized)_launchApp();else{buildProfile();showToast('Welcome to WildPath!');}
+    if(!_appInitialized)_launchApp();else{buildProfile();showToast('Welcome to Spelunking!');}
     _sbHydrate().catch(e=>console.warn('[Supabase] hydrate error (non-blocking):',e));
     return true;
   }catch(e){showErr('Could not reach the server — check your connection.');return false;}
@@ -679,6 +679,7 @@ function doSignup(){
   _sbSignUp(username,email,pw,showErr);
 }
 function continueAsGuest(){
+  _showLoginScreen();return; // guests are not allowed any more: an account is required
   _guestMode=true;_sbSession=null;
   _currentUser={id:'guest',username:'Guest',role:'guest',email:''};
   _hideLoginScreen();
@@ -818,6 +819,7 @@ function initMap(){
     _initLandBoundaryLayers();
     // Peak labels
     _initPeakLabels();
+    if(typeof _initMineLayers==='function')_initMineLayers();if(typeof _initLandPN==='function')_initLandPN();
     // Friend location dots on main map
     _addFriendDotsToMainMap();
     // Restore 3D if satellite/hybrid were active
@@ -1442,6 +1444,7 @@ function setMapStyle(key){
     _initSpotLayers();
     // 6. Peak labels
     _initPeakLabels();
+    if(typeof _initMineLayers==='function')_initMineLayers();if(typeof _initLandPN==='function')_initLandPN();
     // 7. Rivers always visible
     _riversBounds=null; // force reload after style switch
     loadRiversAlways();
@@ -2220,6 +2223,7 @@ let _prevTab='';
 let _tabAnimTimers=[];
 const _tabOrder=['map','community','profile'];
 function showTab(tabName) {
+  tabName='map'; // Spelunking is map-only now: Community, Profile, Plan and Explore were removed
   if(tabName===currentScreen&&_prevTab!=='')return;
 
   // Cancel all pending animation timers from previous switches
@@ -2721,7 +2725,7 @@ function _buildProfileLoginForm(){
     <div style="padding:60px 24px 40px;width:100%;display:flex;flex-direction:column;align-items:center">
       <div style="text-align:center;margin-bottom:40px;display:flex;flex-direction:column;align-items:center;gap:10px">
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none"><path d="M4 40 L16 18 L24 28 L32 16 L44 40 Z" fill="#B8E87A" opacity=".9"/><path d="M2 40 Q8 36 14 38 Q20 40 26 37 Q32 34 38 36 Q42 38 46 40" stroke="#B8E87A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".45"/></svg>
-        <div style="font-size:26px;font-weight:700;color:var(--txt0);letter-spacing:-.02em">WildPath</div>
+        <div style="font-size:26px;font-weight:700;color:var(--txt0);letter-spacing:-.02em">Spelunking</div>
         <div style="font-size:14px;color:var(--txt2);line-height:1.5;padding:0 10px">Discover and share hidden exploration spots</div>
       </div>
       <div style="width:100%;max-width:340px">
@@ -3163,7 +3167,7 @@ function buildYearReview(){
   const topType=favCount>0?'Hikes':' Swims';
   document.getElementById('yearReview').innerHTML=`
     <div class="year-review-card">
-      <div style="font-size:13px;font-weight:700;color:var(--txt0);margin-bottom:4px">Your WildPath 2026 so far…</div>
+      <div style="font-size:13px;font-weight:700;color:var(--txt0);margin-bottom:4px">Your Spelunking 2026 so far…</div>
       <div class="year-stat-row">
         <div class="year-stat"><div class="year-stat-val">${visitedCount}</div><div class="year-stat-lbl">Spots Visited</div></div>
         <div class="year-stat"><div class="year-stat-val">${favCount||12}</div><div class="year-stat-lbl">Saved</div></div>
@@ -3397,17 +3401,13 @@ function openAddSpot(presetTier,presetLat,presetLng){
   if(isGuest()){showLoginScreen(()=>openAddSpot(presetTier,presetLat,presetLng));return;}
   // Full reset every time this form opens — nothing from a previous spot
   // (or a previous, possibly-abandoned attempt) should ever bleed into a new one.
-  aspSelectedType=null; aspSelectedDiff='Easy'; aspStarVal=5;
+  aspSelectedType='hiking'; aspSelectedDiff='Easy'; aspStarVal=5;
   _aspPhotos=[];
   document.getElementById('aspPhotoGrid').innerHTML='';
   const nameInput=document.getElementById('aspName');
   if(nameInput)nameInput.value='';
   const descInput=document.getElementById('aspDesc');
   if(descInput)descInput.value='';
-  const addrInput=document.getElementById('aspAddressSearch');
-  if(addrInput)addrInput.value='';
-  document.getElementById('aspAddressDrop').innerHTML='';
-  _setAspMoreDetails(false);
 
   addSpotTempLat=presetLat??null; addSpotTempLng=presetLng??null;
   // Reset visibility tier tiles to Personal (default) unless a preset was passed
@@ -3421,7 +3421,7 @@ function openAddSpot(presetTier,presetLat,presetLng){
   selectAspTier(tier,document.querySelector(`#aspTierTiles [data-tier="${tier}"]`));
   // Build type grid
   const grid=document.getElementById('aspTypeGrid');
-  grid.innerHTML='';
+  if(grid){grid.innerHTML='';
   Object.entries(SPOT_TYPE_DEFS).forEach(([key,def])=>{
     const chip=document.createElement('div');
     chip.className='type-chip';
@@ -3432,8 +3432,9 @@ function openAddSpot(presetTier,presetLat,presetLng){
       chip.classList.add('selected');
       aspSelectedType=key;
     };
+    if(key===aspSelectedType)chip.classList.add('selected');
     grid.appendChild(chip);
-  });
+  });}
   // Reset stars
   updateStarDisplay(aspStarVal);
   const locDisp=document.getElementById('aspLocDisplay');
@@ -3444,6 +3445,15 @@ function openAddSpot(presetTier,presetLat,presetLng){
     locDisp.style.display='none';
   }
   document.getElementById('addSpotOverlay').classList.add('open');
+}
+function aspUseMyLocation(){
+  if(!navigator.geolocation){showToast('Location is not available on this device');return;}
+  showToast('Finding you…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    addSpotTempLat=p.coords.latitude;addSpotTempLng=p.coords.longitude;
+    const d=document.getElementById('aspLocDisplay');
+    d.textContent=addSpotTempLat.toFixed(5)+', '+addSpotTempLng.toFixed(5);d.style.display='block';
+  },()=>showToast('Could not get your location. Tap the map instead.'),{enableHighAccuracy:true,timeout:15000});
 }
 function _setAspMoreDetails(open){
   const body=document.getElementById('aspMoreDetailsBody');
@@ -3583,7 +3593,7 @@ async function submitNewSpot(){
 
     if(ok){
       closeAddSpot();
-      leafletMap.flyTo([lat,lng],14,{animate:true,duration:1.2});
+      if(map)map.flyTo({center:[lng,lat],zoom:14,duration:1200});
     }
     // On failure the tier function already showed an error toast — leave the
     // form open with everything intact so the user can just tap Submit again.
@@ -5038,6 +5048,7 @@ function findMe(){
 let _sidePanelOpen=false;
 
 function toggleSidePanel(){
+  if(!_sidePanelOpen&&typeof _refreshSidePanelExtras==='function')_refreshSidePanelExtras();if(!_sidePanelOpen&&typeof _renderLandPanel==='function')_renderLandPanel();
   _sidePanelOpen=!_sidePanelOpen;
   const sp=document.getElementById('sidePanel');
   sp.classList.toggle('open',_sidePanelOpen);
@@ -5296,9 +5307,9 @@ function shareTripPlan(spotName,lat,lng){
   const now=new Date();
   const eta=new Date(now.getTime()+4*60*60*1000); // +4h default
   const fmtTime=d=>`${d.getHours()%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${d.getHours()>=12?'PM':'AM'}`;
-  const msg=`WildPath Trip Plan\nSpot: ${spotName}\nMap: ${mapsUrl}\nDeparting: ${fmtTime(now)}\nExpected back by: ${fmtTime(eta)}\n\nIf you don't hear from me by ${fmtTime(eta)}, please call 911 and give them this location.`;
+  const msg=`Spelunking Trip Plan\nSpot: ${spotName}\nMap: ${mapsUrl}\nDeparting: ${fmtTime(now)}\nExpected back by: ${fmtTime(eta)}\n\nIf you don't hear from me by ${fmtTime(eta)}, please call 911 and give them this location.`;
   if(navigator.share){
-    navigator.share({title:`WildPath — ${spotName}`,text:msg}).catch(()=>{});
+    navigator.share({title:`Spelunking — ${spotName}`,text:msg}).catch(()=>{});
   } else if(navigator.clipboard){
     navigator.clipboard.writeText(msg).then(()=>showToast('Trip plan copied — paste to share'));
   } else {
@@ -5309,7 +5320,7 @@ function shareTripPlan(spotName,lat,lng){
 function imBackSafe(spotName){
   const msg=`I'm back safely from ${spotName}! Thanks for keeping an eye out.`;
   if(navigator.share){
-    navigator.share({title:'WildPath — Back Safe',text:msg}).catch(()=>{});
+    navigator.share({title:'Spelunking — Back Safe',text:msg}).catch(()=>{});
   } else if(navigator.clipboard){
     navigator.clipboard.writeText(msg).then(()=>showToast('Message copied'));
   }
@@ -5710,7 +5721,7 @@ function startHikeTracking(){
   modal.innerHTML=`
     <div style="width:100%;background:var(--bg1);border-radius:20px 20px 0 0;padding:24px 20px 36px;box-sizing:border-box">
       <div style="font-size:18px;font-weight:800;color:var(--txt0);margin-bottom:6px">Track Your Hike</div>
-      <div style="font-size:14px;color:var(--txt2);margin-bottom:20px;line-height:1.5">WildPath will record your GPS route, distance, and time. Your location is stored only on this device.</div>
+      <div style="font-size:14px;color:var(--txt2);margin-bottom:20px;line-height:1.5">Spelunking will record your GPS route, distance, and time. Your location is stored only on this device.</div>
       <div style="display:flex;gap:10px">
         <button onclick="document.getElementById('_hikeConfirmModal').remove()"
           style="flex:1;padding:14px;background:var(--bg3);border:none;color:var(--txt1);border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Cancel</button>
@@ -6232,7 +6243,7 @@ async function nominatimSearchInto(query,drop,isHome){
   const q=query.trim();
   if(!q){drop.innerHTML='';drop.classList.remove('open');return;}
 
-  // First: search local WildPath spots
+  // First: search local Spelunking spots
   const allS=[...spots,...userSpots];
   const localHits=allS.filter(s=>
     s.name.toLowerCase().includes(q.toLowerCase())||
@@ -6454,7 +6465,7 @@ function openSettingsPanel(key){
       title.textContent='Location Services';
       const granted=localStorage.getItem('wp_location_granted')==='1';
       body.innerHTML=`
-        <p class="sp-sub">WildPath uses your location to show nearby spots, calculate distances, and drop breadcrumb trails.</p>
+        <p class="sp-sub">Spelunking uses your location to show nearby spots, calculate distances, and drop breadcrumb trails.</p>
         <div class="sp-row">
           <div><div class="sp-row-label">Status</div><div class="sp-row-val">${granted?'Permission granted':'Not granted'}</div></div>
         </div>
@@ -6486,7 +6497,7 @@ function openSettingsPanel(key){
     share:()=>{
       title.textContent='Share Profile';
       body.innerHTML=`
-        <p class="sp-sub">Share your WildPath stats and profile with friends.</p>
+        <p class="sp-sub">Share your Spelunking stats and profile with friends.</p>
         <div style="background:var(--bg2);border-radius:14px;padding:14px;margin-bottom:14px;text-align:center">
           
           <div style="font-size:17px;font-weight:800;color:var(--txt0)">Explorer_WP</div>
@@ -6500,15 +6511,15 @@ function openSettingsPanel(key){
       body.innerHTML=`
         <p class="sp-sub">Have questions or found a bug? We'd love to hear from you.</p>
         <div class="sp-row"><div class="sp-row-label">Email Support</div><a href="mailto:support@wildpath.app" style="color:var(--accent);font-size:13px">support@wildpath.app</a></div>
-        <div class="sp-row"><div class="sp-row-label">Version</div><div class="sp-row-val">WildPath 2.0 Beta</div></div>
+        <div class="sp-row"><div class="sp-row-label">Version</div><div class="sp-row-val">Spelunking 2.0 Beta</div></div>
         <div class="sp-row"><div class="sp-row-label">Data Sources</div><div class="sp-row-val">OpenStreetMap, Wikimedia Commons, Nominatim, Overpass API</div></div>
       `;
     },
     legal:()=>{
       title.textContent=' Legal Info';
       body.innerHTML=`
-        <div class="legal-block"><b style="font-size:13px;color:var(--txt0);display:block;margin-bottom:6px">Terms of Service</b>WildPath is provided for informational purposes only. Always check current conditions before visiting any location. WildPath is not responsible for injuries, trespassing, or other incidents. Use good judgment and follow posted rules.</div>
-        <div class="legal-block"><b style="font-size:13px;color:var(--txt0);display:block;margin-bottom:6px">Privacy Policy</b>WildPath stores your data locally on your device. No personal data is transmitted to our servers. Location data is used only to show nearby spots and is never stored remotely.</div>
+        <div class="legal-block"><b style="font-size:13px;color:var(--txt0);display:block;margin-bottom:6px">Terms of Service</b>Spelunking is provided for informational purposes only. Always check current conditions before visiting any location. Spelunking is not responsible for injuries, trespassing, or other incidents. Use good judgment and follow posted rules.</div>
+        <div class="legal-block"><b style="font-size:13px;color:var(--txt0);display:block;margin-bottom:6px">Privacy Policy</b>Spelunking stores your data locally on your device. No personal data is transmitted to our servers. Location data is used only to show nearby spots and is never stored remotely.</div>
         <div class="legal-block"><b style="font-size:13px;color:var(--txt0);display:block;margin-bottom:6px">Open Source Licenses</b>
           <b>Leaflet.js</b> © Volodymyr Agafonkin — BSD-2-Clause<br>
           <b>OpenStreetMap</b> © OpenStreetMap contributors — ODbL<br>
@@ -6556,8 +6567,8 @@ function setDayMode(on){
 
 function shareProfile(){
   const spotCount=_getMySpotCount();
-  const text=`Check out my WildPath explorer profile — ${spotCount} spots visited!`;
-  if(navigator.share){navigator.share({title:'My WildPath Profile',text});}
+  const text=`Check out my Spelunking explorer profile — ${spotCount} spots visited!`;
+  if(navigator.share){navigator.share({title:'My Spelunking Profile',text});}
   else if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard'));}
   else showToast('Profile link copied');
 }
@@ -7002,9 +7013,9 @@ function _getMySpotCount(){
 function nativeShare(){
   const un=localStorage.getItem('wp_username')||'@wildexplorer';
   const spotCount=_getMySpotCount();
-  const text=`Check out my WildPath profile — ${spotCount} spots visited in California! Join me`;
+  const text=`Check out my Spelunking profile — ${spotCount} spots visited in California! Join me`;
   if(navigator.share){
-    navigator.share({title:`WildPath — ${un}`,text,url:'https://wildpath.app'}).catch(()=>{});
+    navigator.share({title:`Spelunking — ${un}`,text,url:'https://wildpath.app'}).catch(()=>{});
   } else {
     copyShareLink();
   }
@@ -7527,7 +7538,7 @@ function _buildInlinePlanHTML(){
   // Inject a simplified version of the plan screen
   return `
     <div style="font-size:22px;font-weight:700;color:var(--txt0);letter-spacing:-.4px;margin-bottom:4px">Route Planner</div>
-    <div style="font-size:13px;color:var(--txt3);margin-bottom:20px">Enter start &amp; end — WildPath builds the route</div>
+    <div style="font-size:13px;color:var(--txt3);margin-bottom:20px">Enter start &amp; end — Spelunking builds the route</div>
     <div class="route-card" style="margin-bottom:12px">
       <div class="route-input-stack">
         <div class="route-point-col">
@@ -8311,9 +8322,9 @@ function _sfOpenLegal(){
     </div>
     <div style="flex:1;overflow-y:auto;padding:20px 16px">
       <div style="font-size:16px;font-weight:700;color:var(--txt0);margin-bottom:10px">Terms of Service</div>
-      <p style="font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:20px">WildPath is provided for personal, non-commercial use. You agree to use the app responsibly and in compliance with all applicable laws. Do not trespass or access private property. WildPath is not responsible for injuries, damages, or losses arising from outdoor activities.</p>
+      <p style="font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:20px">Spelunking is provided for personal, non-commercial use. You agree to use the app responsibly and in compliance with all applicable laws. Do not trespass or access private property. Spelunking is not responsible for injuries, damages, or losses arising from outdoor activities.</p>
       <div style="font-size:16px;font-weight:700;color:var(--txt0);margin-bottom:10px">Privacy Policy</div>
-      <p style="font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:20px">WildPath stores your data locally on your device using localStorage. We do not transmit personal data to external servers except for map tile requests (Mapbox) and geocoding (Nominatim). Your location is only used when you enable location services. We do not sell your data.</p>
+      <p style="font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:20px">Spelunking stores your data locally on your device using localStorage. We do not transmit personal data to external servers except for map tile requests (Mapbox) and geocoding (Nominatim). Your location is only used when you enable location services. We do not sell your data.</p>
       <div style="font-size:16px;font-weight:700;color:var(--txt0);margin-bottom:10px">Open Source Licenses</div>
       <div style="background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:8px">
         <div style="font-size:14px;font-weight:700;color:var(--txt0)">Mapbox GL JS</div>
@@ -9036,7 +9047,7 @@ function buildPostCard(post,compact=false){
           <span class="post-type-badge" style="color:${sd.legal==='legal'?'var(--green)':sd.legal==='illegal'?'var(--red)':'var(--yellow)'}">${sd.legal==='legal'?'Legal':sd.legal==='illegal'?'Illegal':'Caution'}</span>
         </div>
         ${sd.approach?`<div style="font-size:11px;color:var(--txt2);margin-top:6px;line-height:1.4">${sanitize(sd.approach.slice(0,120))}${sd.approach.length>120?'…':''}</div>`:''}
-        ${votes>=10&&_isAdmin()?`<button class="reddit-approve-btn" onclick="event.stopPropagation();approveSpotDrop('${post.id}')">Add to WildPath Map</button>`:''}
+        ${votes>=10&&_isAdmin()?`<button class="reddit-approve-btn" onclick="event.stopPropagation();approveSpotDrop('${post.id}')">Add to Spelunking Map</button>`:''}
         ${votes>=10&&!_isAdmin()?`<div style="font-size:10px;color:var(--accent);margin-top:4px;font-weight:700">Nominated for the map! (${votes} votes)</div>`:''}
       </div>
     </div>`;
@@ -9724,7 +9735,7 @@ function _redditPostHtml(post){
         <span class="post-type-badge" style="color:${sd.legal==='legal'?'var(--green)':sd.legal==='illegal'?'var(--red)':'var(--yellow)'}">${sd.legal==='legal'?'Legal':sd.legal==='illegal'?'Illegal':'Caution'}</span>
       </div>
       ${sd.approach?`<div style="font-size:10px;color:var(--txt2);margin-top:4px;line-height:1.4">${sanitize(sd.approach.slice(0,100))}…</div>`:''}
-      ${votes>=10&&_isAdmin()?`<button class="reddit-approve-btn" onclick="approveSpotDrop('${post.id}')">Add to WildPath Map</button>`:''}
+      ${votes>=10&&_isAdmin()?`<button class="reddit-approve-btn" onclick="approveSpotDrop('${post.id}')">Add to Spelunking Map</button>`:''}
     </div>`;
   } else {
     contentHtml=`<div class="reddit-post-body">${sanitize(post.caption)}</div>`;
@@ -10687,7 +10698,7 @@ function searchCpSpot(q){
   const allS=[...spots,...userSpots];
   const matches=allS.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())).slice(0,5);
   const spotHtml=matches.length
-    ?`<div style="font-size:10px;font-weight:700;color:var(--txt3);padding:6px 12px 2px;letter-spacing:.5px;text-transform:uppercase">WildPath Spots</div>`
+    ?`<div style="font-size:10px;font-weight:700;color:var(--txt3);padding:6px 12px 2px;letter-spacing:.5px;text-transform:uppercase">Spelunking Spots</div>`
      +matches.map(s=>`<div onclick="selectCpSpot('${s.id}','${s.name.replace(/'/g,"\\'")}',${s.lat||0},${s.lng||0})" style="padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px"><svg viewBox="0 0 24 24" width="13" height="13" fill="#B8E87A" style="flex-shrink:0"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg><div><div style="font-size:13px;font-weight:600;color:var(--txt0)">${s.name}</div><div style="font-size:11px;color:var(--txt3)">${s.typeLabel||'Spot'}</div></div></div>`).join('')
     :'';
   if(spotHtml){res.style.display='block';res.innerHTML=spotHtml;}else{res.style.display='none';}
@@ -10909,7 +10920,7 @@ function approveSpotDrop(postId){
   setPosts(posts);
   buildFeed();
   if(_currentCommunityId)_buildCommDetailFeed(_currentCommunityId);
-  showToast(` "${sd.name}" added to the WildPath map!`);
+  showToast(` "${sd.name}" added to the Spelunking map!`);
   addNotification(`"${sd.name}" was added to the map! Discovered by ${sd.submittedBy}`);
 }
 
@@ -11502,7 +11513,7 @@ function openFollowersList(){
   const follows=getFollows();
   const followerUids=Object.keys(follows).filter(uid=>(follows[uid]||[]).includes(myUid)&&uid!==myUid);
   if(!followerUids.length){
-    content.innerHTML=`<div style="padding:56px 20px;text-align:center;color:var(--txt3);font-size:14px;line-height:1.8">No followers yet.<br><span style="font-size:12px">Share your WildPath profile to attract followers.</span></div>`;
+    content.innerHTML=`<div style="padding:56px 20px;text-align:center;color:var(--txt3);font-size:14px;line-height:1.8">No followers yet.<br><span style="font-size:12px">Share your Spelunking profile to attract followers.</span></div>`;
   } else {
     content.innerHTML=followerUids.map(uid=>_userRowHTML(uid)).join('');
   }
@@ -12495,7 +12506,7 @@ function _feedCardShare(idx){
   const post=_feedPosts[idx];
   if(!post)return;
   const name=post.spotName||post.username||'this post';
-  if(navigator.share){navigator.share({title:'WildPath',text:`Check out ${name} on WildPath!`,url:window.location.href}).catch(()=>{});}
+  if(navigator.share){navigator.share({title:'Spelunking',text:`Check out ${name} on Spelunking!`,url:window.location.href}).catch(()=>{});}
   else{showToast('Link copied');}
 }
 
@@ -12706,7 +12717,7 @@ function _buildSpotFeedPosts(){
       caption:s.description||s.insiderTips||`${s.typeLabel||'Spot'} near ${s.name}`,
       mediaUrl:null,
       photos:[`https://picsum.photos/seed/${s.id}w1/800/800`,`https://picsum.photos/seed/${s.id}w2/800/800`],
-      username:s.discoveredBy||'WildPath',
+      username:s.discoveredBy||'Spelunking',
       userId:'system',
       lat:s.lat,
       lng:s.lng,
@@ -12892,9 +12903,9 @@ function shareFeedPost(){
   if(!post)return;
   const spotName=post.spotName||'this spot';
   if(navigator.share){
-    navigator.share({title:'WildPath — '+spotName,text:`Check out ${spotName} on WildPath!`,url:window.location.href}).catch(()=>{});
+    navigator.share({title:'Spelunking — '+spotName,text:`Check out ${spotName} on Spelunking!`,url:window.location.href}).catch(()=>{});
   } else {
-    showToast('Share: WildPath — '+spotName);
+    showToast('Share: Spelunking — '+spotName);
   }
 }
 
@@ -13993,13 +14004,13 @@ function filterCreateLocationNew(query){
   if(!drop)return;
   if(!query){drop.style.display='none';return;}
 
-  // First show WildPath spots
+  // First show Spelunking spots
   const allS=[...spots,...userSpots];
   const spotResults=allS.filter(s=>s.name.toLowerCase().includes(query.toLowerCase())).slice(0,5);
   const spotItems=spotResults.map(s=>
     `<div onclick="_selectCreateLocationNew('${s.id}','${s.name.replace(/'/g,"\\'")}')" style="padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="#B8E87A" style="flex-shrink:0"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-      <div><div style="font-size:13px;font-weight:600;color:var(--txt0)">${s.name}</div><div style="font-size:11px;color:var(--txt3)">${s.typeLabel||'WildPath Spot'}</div></div>
+      <div><div style="font-size:13px;font-weight:600;color:var(--txt0)">${s.name}</div><div style="font-size:11px;color:var(--txt3)">${s.typeLabel||'Spelunking Spot'}</div></div>
     </div>`
   ).join('');
 
@@ -14459,7 +14470,8 @@ function _clearViewportTrails(){
 async function _loadViewportTrails(){
   if(!map||!_viewportTrailsOn)return;
   const zoom=map.getZoom();
-  if(zoom<11){_clearViewportTrails();return;}
+  const _c=map.getCenter(),_B=(typeof LAND_BOUNDS!=='undefined')?LAND_BOUNDS:[-180,-90,180,90];
+  if(zoom<11||_c.lng<_B[0]||_c.lng>_B[2]||_c.lat<_B[1]||_c.lat>_B[3]){_clearViewportTrails();return;}
   const b=map.getBounds();
   const bbox=`${b.getSouth().toFixed(3)},${b.getWest().toFixed(3)},${b.getNorth().toFixed(3)},${b.getEast().toFixed(3)}`;
   if(_viewportTrailsBounds===bbox)return;

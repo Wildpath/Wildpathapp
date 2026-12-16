@@ -11,7 +11,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WildPath</title>
+<title>Spelunking</title>
+<meta name="apple-mobile-web-app-title" content="Spelunking">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@
   <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,20,15,0.75) 0%,rgba(10,20,15,0.92) 100%)"></div>
   <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px">
     <svg width="52" height="52" viewBox="0 0 48 48" fill="none"><path d="M4 40 L16 18 L24 28 L32 16 L44 40 Z" fill="#B8E87A" opacity=".9"/><path d="M2 40 Q8 36 14 38 Q20 40 26 37 Q32 34 38 36 Q42 38 46 40" stroke="#B8E87A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".45"/></svg>
-    <div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;color:#fff">WildPath</div>
+    <div style="font-size:30px;font-weight:700;letter-spacing:-0.03em;color:#fff">Spelunking</div>
     <div style="font-size:12px;color:rgba(255,255,255,0.45)">Explore the unknown</div>
   </div>
 </div>
@@ -46,7 +47,7 @@
   <!-- Logo -->
   <div style="position:absolute;top:15%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2">
     <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><path d="M4 40 L16 18 L24 28 L32 16 L44 40 Z" fill="#B8E87A" opacity=".9"/><path d="M2 40 Q8 36 14 38 Q20 40 26 37 Q32 34 38 36 Q42 38 46 40" stroke="#B8E87A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".45"/></svg>
-    <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;color:#fff">WildPath</div>
+    <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;color:#fff">Spelunking</div>
     <div style="font-size:12px;color:rgba(255,255,255,0.45)">Explore the unknown</div>
   </div>
   <!-- Auth card -->
@@ -82,8 +83,7 @@
       <div onclick="doSignup()" style="width:100%;height:48px;background:#B8E87A;color:#0f1a0a;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;-webkit-tap-highlight-color:transparent">Create Account</div>
     </div>
   </div>
-  <!-- Continue as guest -->
-  <div onclick="continueAsGuest()" style="position:relative;z-index:2;margin-top:16px;font-size:13px;color:rgba(255,255,255,0.35);cursor:pointer;padding:8px 20px;-webkit-tap-highlight-color:transparent">Continue as Guest</div>
+  
 </div>
 
 <!-- ── FORGOT PASSWORD SCREEN — email input, sends a Supabase reset link ── -->
@@ -163,6 +163,8 @@
         <div class="side-panel-close" onclick="toggleSidePanel()">×</div>
       </div>
 
+      <div id="sidePanelAccount" style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:12px;margin-bottom:14px"></div>
+
       <div class="side-section-label">Map Style</div>
       <div class="map-style-grid" id="mapStyleGrid">
         <div class="map-style-tile active" id="tile-standard" onclick="setMapStyle('standard');updateStyleTiles('standard')">
@@ -203,11 +205,6 @@
           <span style="font-size:14px;font-weight:600;color:var(--accent)">Track Hike</span>
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--txt3)" stroke-width="2" style="margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>
         </div>
-        <div onclick="toggleSidePanel();showTab('plan')" style="display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--txt2)" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <span style="font-size:14px;font-weight:600;color:var(--txt0)">Plan a Route</span>
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--txt3)" stroke-width="2" style="margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
         <div onclick="toggleSidePanel();openOfflineDownload()" style="display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--txt2)" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span style="font-size:14px;font-weight:600;color:var(--txt0)">Download Area</span>
@@ -225,37 +222,17 @@
         </div>
       </div>
 
-      <div class="side-section-label">Spot Filters</div>
-      <div class="filter-chip-row" id="sidePanelFilters"></div>
+      <div class="side-section-label">Mines</div>
+      <div id="sidePanelMines" style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px;border-radius:12px;overflow:hidden"></div>
+      <div style="font-size:11px;color:var(--txt3);margin:0 2px 14px;line-height:1.4">Old mines can kill. Look from outside, never go in. Dots can be wrong, and some are on private land.</div>
 
-      <div class="side-section-label">Map Layers</div>
-      <!-- Land boundary layers -->
-      <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px" id="sidePanelLandLayers">
-        <div onclick="_toggleSidePanelLayer('blm',this)" class="side-layer-row" data-layer="blm" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:12px 12px 0 0;cursor:pointer;margin-bottom:1px">
-          <div style="width:14px;height:14px;border-radius:3px;background:#f9a825;flex-shrink:0"></div>
-          <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">BLM Land</span>
-          <div class="side-layer-toggle off"><div class="side-layer-knob"></div></div>
-        </div>
-        <div onclick="_toggleSidePanelLayer('natforest',this)" class="side-layer-row" data-layer="natforest" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
-          <div style="width:14px;height:14px;border-radius:3px;background:#388e3c;flex-shrink:0"></div>
-          <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">National Forest</span>
-          <div class="side-layer-toggle off"><div class="side-layer-knob"></div></div>
-        </div>
-        <div onclick="_toggleSidePanelLayer('stateparks',this)" class="side-layer-row" data-layer="stateparks" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
-          <div style="width:14px;height:14px;border-radius:3px;background:#1565c0;flex-shrink:0"></div>
-          <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">State Parks</span>
-          <div class="side-layer-toggle off"><div class="side-layer-knob"></div></div>
-        </div>
-        <div onclick="_toggleSidePanelLayer('countylines',this)" class="side-layer-row" data-layer="countylines" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
-          <div style="width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.3);flex-shrink:0"></div>
-          <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">County Lines</span>
-          <div class="side-layer-toggle off"><div class="side-layer-knob"></div></div>
-        </div>
-        <div onclick="_toggleSidePanelLayer('privateland',this)" class="side-layer-row" data-layer="privateland" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0;cursor:pointer;margin-bottom:1px">
-          <div style="width:14px;height:14px;border-radius:3px;background:#c62828;flex-shrink:0"></div>
-          <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">Private Land</span>
-          <div class="side-layer-toggle off"><div class="side-layer-knob"></div></div>
-        </div>
+      <div class="side-section-label">My Spots</div>
+      <div id="sidePanelMySpots" style="display:flex;flex-direction:column;gap:2px;margin-bottom:14px;border-radius:12px;overflow:hidden"></div>
+
+      <div class="side-section-label">Land (Placer &amp; Nevada County)</div>
+      <div id="sidePanelLandLayers" style="display:flex;flex-direction:column;gap:2px;margin-bottom:14px;border-radius:12px;overflow:hidden"></div>
+      <div class="side-section-label">Trails</div>
+      <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px;border-radius:12px;overflow:hidden">
         <div onclick="toggleTrailsLayer(this)" class="side-layer-row" id="trailsToggleRow" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0 0 12px 12px;cursor:pointer">
           <div style="width:14px;height:14px;border-radius:3px;background:#9CAF88;flex-shrink:0"></div>
           <span style="font-size:13px;font-weight:600;color:var(--txt0);flex:1">Show Trails</span>
@@ -399,54 +376,29 @@
       <div class="modal-sheet">
         <div class="modal-handle-wrap"><div class="modal-handle"></div></div>
         <div class="modal-title">Add New Spot</div>
-        <div class="modal-sub">Share a hidden gem with the WildPath community</div>
+        <div class="modal-sub">Share a hidden gem with the Spelunking community</div>
 
         <div class="form-group">
           <label class="form-label">Spot Name</label>
           <input class="form-input" id="aspName" placeholder="e.g. Crystal Falls Swimming Hole" type="text">
         </div>
         <div class="form-group">
-          <label class="form-label">Spot Type</label>
-          <div class="type-grid" id="aspTypeGrid"></div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Location</label>
-          <div style="position:relative;margin-bottom:8px">
-            <input class="form-input" id="aspAddressSearch" placeholder="Search an address or trail name…" type="text" autocomplete="off"
-              oninput="aspAddressSearch(this.value)" style="padding-right:36px">
-            <span onclick="document.getElementById('aspAddressSearch').value='';document.getElementById('aspAddressDrop').innerHTML='';document.getElementById('aspAddressDrop').classList.remove('open')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--txt3);cursor:pointer">×</span>
-            <div id="aspAddressDrop" class="ac-drop"></div>
-          </div>
+          <label class="form-label">Exact Location</label>
           <div class="loc-btn" onclick="startMapPinMode()">Tap map to pin location</div>
+          <div class="loc-btn" onclick="aspUseMyLocation()" style="margin-top:8px">Use my current location</div>
           <div class="loc-display" id="aspLocDisplay" style="display:none"></div>
         </div>
 
-        <!-- Collapsed by default — a spot can be created with just name, type,
-             location, one photo, and a tier. Nothing here is required. -->
         <div class="form-group">
-          <div onclick="toggleAspMoreDetails()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:10px 0">
-            <span style="font-size:13px;font-weight:700;color:var(--txt1)">Add More Details <span style="color:var(--txt3);font-weight:400">(optional)</span></span>
-            <svg id="aspMoreDetailsChevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--txt2)" stroke-width="2" style="transition:transform .2s"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
-          <div id="aspMoreDetailsBody" style="display:none">
-            <div class="form-group">
-              <label class="form-label">Description</label>
-              <textarea class="form-input" id="aspDesc" placeholder="What makes this spot special? Approach details, best time to visit…" rows="3" style="resize:none;line-height:1.5"></textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Difficulty</label>
-              <div class="diff-btns">
-                <div class="diff-btn selected" data-diff="Easy" onclick="selectDiff(this)">Easy</div>
-                <div class="diff-btn" data-diff="Moderate" onclick="selectDiff(this)">Moderate</div>
-                <div class="diff-btn" data-diff="Hard" onclick="selectDiff(this)">Hard</div>
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Your Rating</label>
-              <div class="star-row" id="aspStars" onclick="setStarRating(event)">
-                <span data-s="1"></span><span data-s="2"></span><span data-s="3"></span><span data-s="4"></span><span data-s="5"></span>
-              </div>
-            </div>
+          <label class="form-label">How to get there</label>
+          <textarea class="form-input" id="aspDesc" placeholder="Where to park, which road or trail, landmarks, anything else worth knowing…" rows="4" style="resize:none;line-height:1.5"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Difficulty</label>
+          <div class="diff-btns">
+            <div class="diff-btn selected" data-diff="Easy" onclick="selectDiff(this)">Easy</div>
+            <div class="diff-btn" data-diff="Moderate" onclick="selectDiff(this)">Moderate</div>
+            <div class="diff-btn" data-diff="Hard" onclick="selectDiff(this)">Hard</div>
           </div>
         </div>
 
@@ -467,25 +419,15 @@
 
         <div class="form-group">
           <label class="form-label">Who can see this?</label>
-          <div id="aspTierTiles" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+          <div id="aspTierTiles" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
             <div class="asp-tier-tile selected" data-tier="personal" onclick="selectAspTier('personal',this)" style="border:1.5px solid var(--accent);background:rgba(184,232,122,.1);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#D4A843" stroke-width="2" style="margin:0 auto 4px;display:block"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <div style="font-size:12px;font-weight:700;color:var(--txt0)">Personal</div>
-              <div style="font-size:9px;color:var(--txt3);margin-top:2px;line-height:1.3">Only you see this</div>
-            </div>
-            <div class="asp-tier-tile" data-tier="community" onclick="selectAspTier('community',this)" style="border:1.5px solid var(--border2);background:var(--bg2);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--txt2)" stroke-width="2" style="margin:0 auto 4px;display:block"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <div style="font-size:12px;font-weight:700;color:var(--txt0)">Community</div>
-              <div style="font-size:9px;color:var(--txt3);margin-top:2px;line-height:1.3">Share with a community</div>
+              <div style="font-size:13px;font-weight:700;color:var(--txt0)">Only me</div>
+              <div style="font-size:10px;color:var(--txt3);margin-top:2px;line-height:1.3">Private, just on your map</div>
             </div>
             <div class="asp-tier-tile" data-tier="global" onclick="selectAspTier('global',this)" style="border:1.5px solid var(--border2);background:var(--bg2);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--txt2)" stroke-width="2" style="margin:0 auto 4px;display:block"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <div style="font-size:12px;font-weight:700;color:var(--txt0)">Global</div>
-              <div style="font-size:9px;color:var(--txt3);margin-top:2px;line-height:1.3">Submit to public map</div>
+              <div style="font-size:13px;font-weight:700;color:var(--txt0)">Everyone</div>
+              <div style="font-size:10px;color:var(--txt3);margin-top:2px;line-height:1.3">Public, checked before it shows</div>
             </div>
-          </div>
-          <div id="aspCommunityPicker" style="display:none;margin-top:10px">
-            <select id="aspCommunitySelect" class="form-input" style="width:100%"></select>
           </div>
         </div>
 
@@ -870,7 +812,7 @@
 
       <!-- Sticky top bar -->
       <div style="position:sticky;top:0;z-index:30;background:var(--bg0);padding:52px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06)">
-        <div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:-.8px">WildPath</div>
+        <div style="font-size:22px;font-weight:900;color:#fff;letter-spacing:-.8px">Spelunking</div>
         <div style="display:flex;align-items:center;gap:4px">
           <div onclick="openActivityPage()" style="position:relative;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--txt0)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
@@ -1304,10 +1246,10 @@
   <!-- Location Permission Card -->
   <div id="locationPermCard" style="position:absolute;inset:0;z-index:9000;background:rgba(14,11,9,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;text-align:center">
     
-    <div style="font-size:24px;font-weight:800;color:var(--txt0);margin-bottom:6px;letter-spacing:-.3px">WildPath</div>
+    <div style="font-size:24px;font-weight:800;color:var(--txt0);margin-bottom:6px;letter-spacing:-.3px">Spelunking</div>
     
     <div style="font-size:20px;font-weight:800;color:var(--txt0);margin-bottom:10px">Allow Location Access</div>
-    <div style="font-size:14px;color:var(--txt2);line-height:1.65;margin-bottom:28px;max-width:280px">WildPath uses your location to show nearby spots, calculate real distances, and navigate to trailheads. Your location is never stored or shared.</div>
+    <div style="font-size:14px;color:var(--txt2);line-height:1.65;margin-bottom:28px;max-width:280px">Spelunking uses your location to show nearby spots, calculate real distances, and navigate to trailheads. Your location is never stored or shared.</div>
     <button onclick="requestLocationPermission()" style="width:100%;max-width:280px;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent-dim));color:var(--bg0);border:none;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:12px;font-family:inherit;box-shadow:0 4px 20px rgba(196,149,106,.4)">Allow Location</button>
     <button onclick="dismissLocationPerm()" style="width:100%;max-width:280px;padding:13px;background:transparent;color:var(--txt3);border:1px solid var(--border2);border-radius:14px;font-size:14px;cursor:pointer;font-family:inherit">Maybe Later</button>
   </div>
@@ -1358,7 +1300,7 @@
   <div id="shareProfileOverlay" style="position:absolute;inset:0;z-index:850;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeShareProfile()">
     <div style="background:var(--bg1);border-radius:24px;width:100%;max-width:320px;overflow:hidden">
       <div style="background:linear-gradient(160deg,#1a1714,#2b2520);padding:24px 20px 20px;text-align:center">
-        <div style="font-size:14px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px">WildPath</div>
+        <div style="font-size:14px;font-weight:800;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px">Spelunking</div>
         <div id="shareProfileAvatar" style="width:64px;height:64px;border-radius:50%;background:var(--bg3);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--accent);overflow:hidden;border:2px solid rgba(196,149,106,.3)"></div>
         <div id="shareProfileUsername" style="font-size:18px;font-weight:800;color:var(--txt0)">@wildexplorer</div>
         <div style="font-size:12px;color:var(--txt3);margin-top:4px">Member since March 2024</div>
@@ -1370,7 +1312,7 @@
         <div style="background:var(--bg1);padding:14px;text-align:center"><div style="font-size:20px;font-weight:800;color:var(--txt0)"></div><div style="font-size:11px;color:var(--txt3);margin-top:2px">Fav Type</div></div>
       </div>
       <div style="padding:14px 20px;border-top:1px solid var(--border);text-align:center">
-        <div style="font-size:13px;color:var(--txt2);margin-bottom:14px;font-style:italic">"Join me on WildPath — discover hidden California"</div>
+        <div style="font-size:13px;color:var(--txt2);margin-bottom:14px;font-style:italic">"Join me on Spelunking — discover hidden California"</div>
         <div style="display:flex;gap:10px">
           <button onclick="copyShareLink()" style="flex:1;padding:11px;background:var(--bg2);border:1px solid var(--border2);color:var(--txt0);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Copy Link</button>
           <button onclick="nativeShare()" style="flex:1;padding:11px;background:var(--accent);border:none;color:var(--bg0);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Share</button>
@@ -1442,7 +1384,7 @@
         </div>
         <div>
           <div style="font-size:22px;font-weight:800;color:var(--txt0);letter-spacing:-.4px;line-height:1.1">Route Planner</div>
-          <div style="font-size:13px;color:var(--txt3)">Enter start &amp; end — WildPath builds the route</div>
+          <div style="font-size:13px;color:var(--txt3)">Enter start &amp; end — Spelunking builds the route</div>
         </div>
       </div>
       <div id="planScreenBody"></div>
@@ -1856,7 +1798,7 @@
   <div class="ctx-menu" id="commCtxMenu" style="display:none"></div>
 
   <!-- ── BOTTOM NAV ─────────────────────────────────── -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" style="display:none">
     <div id="nav-map" class="nav-item active" data-screen="map" onclick="showTab('map')" style="flex:1">
       <div class="nav-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></div>
       <div class="nav-label">Map</div>
@@ -1984,7 +1926,10 @@
 </div><!-- #app -->
 
 
-<script src="data.js?v=34"></script>
-<script src="app.js?v=34"></script>
+<script src="data.js?v=35"></script>
+<script src="mines.js?v=1"></script>
+<script src="app.js?v=38"></script>
+<script src="minemap.js?v=2"></script>
+<script src="landmap.js?v=1"></script>
 </body>
 </html>
