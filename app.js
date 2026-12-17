@@ -68,11 +68,16 @@ const featureLayerCache={};
 FEATURE_LAYERS.forEach(f=>featureLayerCache[f.id]={on:false});
 
 // ── Mapbox GL JS style URLs ──────────────────────────
+// USGS Topo: free US government topo map (roads, trails, contours, creeks, place names baked in). Overzooms past z16.
+const _USGS_H='https://basemap.nationalmap.gov/arcgis/rest/services/';
+const USGS_TOPO_STYLE={version:8,glyphs:'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+  sources:{'usgs-topo':{type:'raster',tiles:[_USGS_H+'USGSTopo/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:16,attribution:'USGS The National Map'}},
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#e9e4d8'}},{id:'usgs-topo',type:'raster',source:'usgs-topo'}]};
 const MAP_STYLES={
-  standard: {url:'mapbox://styles/mapbox/outdoors-v12',       label:'Standard'},
-  terrain:  {url:'mapbox://styles/mapbox/outdoors-v12',       label:'Terrain'},
-  satellite:{url:'mapbox://styles/mapbox/satellite-streets-v12', label:'Satellite'},
-  hybrid:   {url:'mapbox://styles/mapbox/satellite-streets-v12', label:'Hybrid'}
+  standard: {url:'mapbox://styles/mapbox/outdoors-v12',          label:'Standard'},
+  terrain:  {url:USGS_TOPO_STYLE,                                  label:'USGS Topo'},
+  satellite:{url:'mapbox://styles/mapbox/satellite-v9',           label:'Satellite'},
+  hybrid:   {url:'mapbox://styles/mapbox/satellite-streets-v12',  label:'Hybrid'}
 };
 // In-memory cache for fetched land GeoJSON — no re-fetch on style switch
 let _blmGeoJSON=null, _nfGeoJSON=null, _spGeoJSON=null;
@@ -790,6 +795,7 @@ function initMap(){
 
   const savedStyle=localStorage.getItem('wp_map_style')||'standard';
   const styleUrl=MAP_STYLES[savedStyle]?MAP_STYLES[savedStyle].url:MAP_STYLES.standard.url;
+  if(MAP_STYLES[savedStyle])currentStyle=savedStyle;
 
   map=new mapboxgl.Map({
     container:'map',
@@ -1471,8 +1477,15 @@ function setMapStyle(key){
   }
 
   map.once('style.load', _onStyleReady);
-
-  map.setStyle(MAP_STYLES[key].url);
+  // Full reload (diff:false) so Mapbox always fires style.load; layers are re-added in _onStyleReady.
+  map.setStyle(MAP_STYLES[key].url,{diff:false});
+  // Safety net: if style.load never fires, re-add mines/spots/overlays as soon as the new style is up.
+  let _tries=0;
+  const _guard=setInterval(()=>{
+    _tries++;
+    if(_styleInitDone||currentStyle!==key||_tries>60){clearInterval(_guard);return;}
+    if(map.isStyleLoaded()&&!map.getSource('spots')){clearInterval(_guard);try{map.off('style.load',_onStyleReady);}catch(e){}_onStyleReady();}
+  },250);
 
   // Update style grid chips
   document.querySelectorAll('.map-style-tile').forEach(t=>t.classList.remove('active'));
