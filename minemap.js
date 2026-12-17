@@ -5,9 +5,10 @@ const MINE_KIND={
   b:{label:'Confirmed big mines',desc:'200+ ft deep or 1,000+ ft of workings. Location confirmed.'},
   u:{label:'Big mines, not confirmed',desc:'Big mine on record. Exact spot not confirmed.'},
   o:{label:'Likely mines (old map)',desc:'USGS record and an old map both show it.'},
-  a:{label:'Mapped entrances (OpenStreetMap)',desc:'Adits and shafts that map volunteers marked. Not on the USGS list.'}
+  a:{label:'Mapped entrances (OpenStreetMap)',desc:'Adits and shafts that map volunteers marked. Not on the USGS list.'},
+  c:{label:'Caves and lava tubes',desc:'Public caves from park, forest and map sources. Check closures first.'}
 };
-let _mineVis={b:true,u:true,o:true,a:true};
+let _mineVis={b:true,u:true,o:true,a:true,c:true};
 try{const v=JSON.parse(localStorage.getItem('wp_mine_vis')||'null');if(v)_mineVis={..._mineVis,...v};}catch(e){}
 let _mineMarks={};
 try{_mineMarks=JSON.parse(localStorage.getItem('wp_mine_marks')||'{}')||{};}catch(e){}
@@ -21,7 +22,7 @@ function _mineIcon(kind){
     for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?9:r+3;g.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));}
     g.closePath();g.fill();g.stroke();return g.getImageData(0,0,S,S);
   }
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=kind==='o'?'#ff8c00':kind==='a'?'#17b8a6':'#000';g.fill();
+  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle=kind==='o'?'#ff8c00':kind==='a'?'#17b8a6':kind==='c'?'#9b6bff':'#000';g.fill();
   if(kind==='u'){g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();g.fillStyle='#ff8c00';g.fillRect(cx,0,S,S);g.restore();}
   g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
   return g.getImageData(0,0,S,S);
@@ -36,7 +37,7 @@ function _mineGeoJSON(){
 }
 function _initMineLayers(){
   if(!map||typeof MINES==='undefined')return;
-  ['b','u','o','a','t'].forEach(k=>{if(!map.hasImage('mine-'+k))map.addImage('mine-'+k,_mineIcon(k),{pixelRatio:2});});
+  ['b','u','o','a','c','t'].forEach(k=>{if(!map.hasImage('mine-'+k))map.addImage('mine-'+k,_mineIcon(k),{pixelRatio:2});});
   if(map.getSource('mines')){map.getSource('mines').setData(_mineGeoJSON());return;}
   map.addSource('mines',{type:'geojson',data:_mineGeoJSON()});
   const before=map.getLayer('spot-clusters')?'spot-clusters':undefined;
@@ -105,13 +106,13 @@ function _renderMinePage(i,keepScroll){
   const sc=el.querySelector('#minePageScroll');const top=keepScroll&&sc?sc.scrollTop:0;
   const esc=sanitize,mk=_mineMarks[i]||'';
   const coord=m.y.toFixed(5)+', '+m.x.toFixed(5);
-  const kind=m.c==='b'?{t:'Location confirmed',c:'#4cd964'}:m.c==='u'?{t:'Location not confirmed',c:'#ff5a4d'}:m.c==='o'?{t:'Likely mine, old map backs it up',c:'#ff8c00'}:m.c==='a'?{t:'Mapped entrance (OpenStreetMap)',c:'#17b8a6'}:{t:'Historic townsite',c:'#F5C842'};
+  const kind=m.c==='b'?{t:'Location confirmed',c:'#4cd964'}:m.c==='u'?{t:'Location not confirmed',c:'#ff5a4d'}:m.c==='o'?{t:'Likely mine, old map backs it up',c:'#ff8c00'}:m.c==='a'?{t:'Mapped entrance (OpenStreetMap)',c:'#17b8a6'}:m.c==='c'?{t:'Cave or lava tube',c:'#9b6bff'}:{t:'Historic townsite',c:'#F5C842'};
   const facts=[];
-  if(m.s)facts.push(['USGS status',m.s]);if(m.dp)facts.push(['Depth',m.dp+' ft']);if(m.ln)facts.push(['Workings',m.ln+' ft']);if(m.note)facts.push(['Type',m.note]);
+  if(m.s)facts.push([m.c==='c'?'Status':'USGS status',m.s]);if(m.dp)facts.push(['Depth',m.dp+' ft']);if(m.ln)facts.push(['Workings',m.ln+' ft']);if(m.note)facts.push(['Type',m.note]);
   const st=_mineStatusOf(i);
   const ls='style="color:var(--accent);font-weight:700"';
   const links=[`<a ${ls} href="https://www.google.com/maps?q=${m.y},${m.x}" target="_blank" rel="noopener">Google Maps</a>`];
-  if(m.u)links.push(`<a ${ls} href="${esc(m.u)}" target="_blank" rel="noopener">USGS record</a>`);
+  if(m.u)links.push(`<a ${ls} href="${esc(m.u)}" target="_blank" rel="noopener">${m.c==='c'?'More info':'USGS record'}</a>`);
   if(m.m)links.push(`<a ${ls} href="${esc(m.m)}" target="_blank" rel="noopener">Mindat</a>`);
   const card='background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:14px;margin-bottom:12px';
   const h='font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-bottom:8px';
@@ -120,7 +121,7 @@ function _renderMinePage(i,keepScroll){
   <div style="flex-shrink:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);background:var(--bg0)">
     <div onclick="_closeMinePage()" style="width:40px;height:40px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div>
     <div style="min-width:0"><div style="font-size:19px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.n)}</div>
-    <div style="font-size:12px;color:var(--txt3)">${esc(m.co)} County</div></div>
+    <div style="font-size:12px;color:var(--txt3)">${esc(m.co)}${m.c==='c'?'':' County'}</div></div>
   </div>
   <div id="minePageScroll" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 40px)">
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
@@ -133,7 +134,7 @@ function _renderMinePage(i,keepScroll){
       ${btn(false,'Old map here',`_mineOldMap(${i})`)}
     </div>
     ${m.warn?`<div style="background:#3a1512;border:1px solid #e0534a;border-radius:14px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.45"><b style="color:#ff8a80">Warning:</b> ${esc(m.warn)}</div>`:''}
-    <div style="${card}"><div style="${h}">About this mine</div>
+    <div style="${card}"><div style="${h}">About this ${m.c==='c'?'cave':'mine'}</div>
       ${facts.length?facts.map(f=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px"><span style="color:var(--txt3)">${f[0]}</span><b style="text-align:right">${esc(String(f[1]))}</b></div>`).join(''):'<div style="font-size:14px;color:var(--txt3)">No details on record.</div>'}
       ${m.qt?`<div style="font-size:13px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px solid var(--border2)">${esc(_mineNote(m.qt))}</div>`:''}
       ${m.w&&m.c!=='o'?`<div style="font-size:12px;line-height:1.5;color:var(--txt3);margin-top:6px">${esc(m.w)}</div>`:''}
@@ -181,6 +182,7 @@ async function _mineLoadSite(i){
     let h='';
     if(info.owner){const o=info.owner;h+=`<div style="color:var(--txt0);font-weight:700;font-size:15px">${sanitize(o.who)}</div>${o.unit&&!o.pvt?`<div>${sanitize(o.unit)}</div>`:''}<div style="font-size:12px;margin-top:4px">${o.pvt?'Private or not tracked in federal and state maps. Ask the county for parcel records and get permission.':'Public land. Boundaries can be off by a few hundred feet.'}</div>`;}
     else h+='<div>Ownership could not be checked right now.</div>';
+    if(m.c==='c'){el0().innerHTML=h;return;}
     h+=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border2)"><div style="color:var(--txt0);font-weight:700">Active mining claims at this spot</div>`;
     if(info.claims===null)h+='<div>Could not check claims right now.</div>';
     else if(!info.claims.length)h+='<div style="font-size:13px">None found. BLM maps most claims only to the nearest quarter-section, so a claim could still be close by.</div>';
@@ -262,10 +264,10 @@ function _toggleMineKind(k){
 }
 function _renderMinePanel(){
   const el=document.getElementById('sidePanelMines');if(!el)return;
-  const n={b:0,u:0,o:0,a:0};MINES.forEach((m,i)=>{if(n[m.c]!==undefined&&_mineMarks[i]!=='none')n[m.c]++;});
-  const dot={b:'#000',u:'linear-gradient(90deg,#000 50%,#ff8c00 50%)',o:'#ff8c00',a:'#17b8a6'};
+  const n={b:0,u:0,o:0,a:0,c:0};MINES.forEach((m,i)=>{if(n[m.c]!==undefined&&_mineMarks[i]!=='none')n[m.c]++;});
+  const dot={b:'#000',u:'linear-gradient(90deg,#000 50%,#ff8c00 50%)',o:'#ff8c00',a:'#17b8a6',c:'#9b6bff'};
   const hidden=Object.values(_mineMarks).filter(v=>v==='none').length;
-  el.innerHTML=['b','u','o','a'].map(k=>`
+  el.innerHTML=['b','u','o','a','c'].map(k=>`
     <div onclick="_toggleMineKind('${k}')" class="side-layer-row" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);cursor:pointer">
       <div style="width:16px;height:16px;border-radius:50%;background:${dot[k]};border:2px solid #fff;flex-shrink:0"></div>
       <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:var(--txt0)">${MINE_KIND[k].label} (${n[k]})</div>
