@@ -1,10 +1,10 @@
 // Spelunking service worker.
 // App files: network first (so every update shows up the next time you open the app), cache as the offline backup.
 // Map pictures and libraries: cache first (fast and works with weak signal).
-const VERSION='spelunking-v1';
+const VERSION='spelunking-v2';
 const APP_CACHE='app-'+VERSION;
 const TILE_CACHE='wildpath-tiles-v1';
-const CORE=['./','wildpath.html','styles.css','data.js','mines.js','app.js','minemap.js','landmap.js','supabase.js','manifest.json','assets/icon-192.png','assets/icon-512.png'];
+const CORE=['./','wildpath.html','styles.css','data.js','mines.js','app.js','minemap.js','landmap.js','supabase.js','manifest.json','assets/icon-192.png','assets/icon-512.png','assets/logo-mountain-white.png'];
 const TILE_HOSTS=['tile.openstreetmap.org','tiles.wmflabs.org','gis.blm.gov','cdn.jsdelivr.net','fonts.gstatic.com','fonts.googleapis.com'];
 
 self.addEventListener('install',e=>{
