@@ -1,39 +1,35 @@
-// WildPath Service Worker — offline tile caching
-const CACHE = 'wildpath-tiles-v1';
+// Spelunking service worker.
+// App files: network first (so every update shows up the next time you open the app), cache as the offline backup.
+// Map pictures and libraries: cache first (fast and works with weak signal).
+const VERSION='spelunking-v1';
+const APP_CACHE='app-'+VERSION;
+const TILE_CACHE='wildpath-tiles-v1';
+const CORE=['./','wildpath.html','styles.css','data.js','mines.js','app.js','minemap.js','landmap.js','supabase.js','manifest.json','assets/icon-192.png','assets/icon-512.png'];
+const TILE_HOSTS=['tile.openstreetmap.org','tiles.wmflabs.org','gis.blm.gov','cdn.jsdelivr.net','fonts.gstatic.com','fonts.googleapis.com'];
 
-// Tile hosts to intercept and cache
-const TILE_HOSTS = [
-  'tile.openstreetmap.org',
-  'tiles.wmflabs.org',
-  'a.tile.openstreetmap.org',
-  'b.tile.openstreetmap.org',
-  'c.tile.openstreetmap.org',
-];
-
-self.addEventListener('install', e => {
+self.addEventListener('install',e=>{
   self.skipWaiting();
+  e.waitUntil(caches.open(APP_CACHE).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));
 });
-
-self.addEventListener('activate', e => {
-  e.waitUntil(clients.claim());
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('app-')&&k!==APP_CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()));
 });
-
-self.addEventListener('fetch', e => {
-  const url = e.request.url;
-  const isTile = TILE_HOSTS.some(h => url.includes(h));
-  if (!isTile) return;
-
-  e.respondWith(
-    caches.open(CACHE).then(cache =>
-      cache.match(e.request).then(cached => {
-        if (cached) return cached;
-        return fetch(e.request).then(r => {
-          if (r && r.ok) {
-            cache.put(e.request, r.clone());
-          }
-          return r;
-        }).catch(() => cached || new Response('', { status: 503 }));
-      })
-    )
-  );
+self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting();});
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin===location.origin){
+    e.respondWith(fetch(req).then(r=>{
+      if(r&&r.ok){const copy=r.clone();caches.open(APP_CACHE).then(c=>c.put(req,copy));}
+      return r;
+    }).catch(()=>caches.match(req,{ignoreSearch:true}).then(c=>c||(req.mode==='navigate'?caches.match('wildpath.html'):undefined)||new Response('',{status:503}))));
+    return;
+  }
+  if(TILE_HOSTS.some(h=>url.hostname===h||url.hostname.endsWith('.'+h))){
+    e.respondWith(caches.open(TILE_CACHE).then(cache=>cache.match(req).then(hit=>hit||fetch(req).then(r=>{
+      if(r&&(r.ok||r.type==='opaque'))cache.put(req,r.clone());
+      return r;
+    }).catch(()=>new Response('',{status:503})))));
+  }
 });

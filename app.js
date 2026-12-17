@@ -6661,7 +6661,20 @@ function _llToTile(lat,lng,z){
 function registerServiceWorker(){
   if(!('serviceWorker' in navigator))return;
   // Register the real sw.js file (blob URL registration is blocked by browsers)
-  navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(()=>{
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).then(reg=>{
+    // Tell the person when a newer version has been installed
+    const askRefresh=()=>{
+      if(document.getElementById('updateBanner'))return;
+      const b=document.createElement('div');b.id='updateBanner';
+      b.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:200000;background:#B8E87A;color:#0f1a0a;border-radius:14px;padding:13px 16px;font:700 14px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+      b.innerHTML='<span>A new version is ready</span><span style="background:#0f1a0a;color:#B8E87A;border-radius:10px;padding:8px 14px">Refresh</span>';
+      b.onclick=()=>location.reload();document.body.appendChild(b);
+    };
+    reg.addEventListener('updatefound',()=>{
+      const w=reg.installing;if(!w)return;
+      w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)askRefresh();});
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
     // Monitor online/offline
     window.addEventListener('offline',()=>{
       const badge=document.getElementById('offlineBadge');
