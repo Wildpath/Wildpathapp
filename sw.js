@@ -2,12 +2,12 @@
 // App files: instant from the saved copy, refreshed in the background (fast start, works with no signal).
 // A new release shows the "update ready" banner. Map libraries: saved after the first visit.
 // Downloaded offline map tiles (USGS Topo) are served from their own cache.
-const VERSION='spelunking-75014214';
+const VERSION='spelunking-8c0b4a30';
 const APP_CACHE='app-'+VERSION;
 const TILE_CACHE='wildpath-tiles-v1';
 const LIB_CACHE='spelunking-libs-v1';
 const OFFLINE_CACHE='spelunking-offline-tiles-v1';
-const CORE=["./","wildpath.html","app.js?v=94d5d2b0","data.js?v=8c922336","mines.js?v=d8998d16","minemap.js?v=f19ba11c","landmap.js?v=e40d6a03","offline.js?v=449ba428","styles.css?v=4ac6e926","supabase.js","manifest.json","assets/icon-192.png","assets/icon-512.png","assets/logo-mountain-white.png"];
+const CORE=["./","wildpath.html","app.js?v=94d5d2b0","data.js?v=8c922336","mines.js?v=d8998d16","minemap.js?v=32707ae5","landmap.js?v=e534cb2b","offline.js?v=449ba428","styles.css?v=c1e75074","supabase.js","manifest.json","assets/icon-192.png","assets/icon-512.png","assets/logo-mountain-white.png"];
 const LIBS=[
   'https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.js',
   'https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.css',
