@@ -20,15 +20,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="preconnect" href="https://api.mapbox.com" crossorigin>
+<link rel="preconnect" href="https://nkrphmjzyzeplzcgndxg.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" rel="stylesheet"/>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="supabase.js" defer></script>
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.css" rel="stylesheet"/>
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.js"></script>
-<link rel="stylesheet" href="styles.css?v=12">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.6.0/mapbox-gl.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=4ac6e926">
 </head>
 <body>
 
@@ -154,7 +157,7 @@
     <div class="map-search-wrapper" style="position:absolute;top:16px;left:70px;right:14px;z-index:100">
       <div class="map-search" style="position:relative;left:auto;right:auto;top:auto">
         <span class="search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
-        <input type="text" id="mapSearchInput" placeholder="Search anywhere — trails, cities, mountains…"
+        <input type="text" id="mapSearchInput" placeholder="Search mines, caves, spots, places…"
                oninput="nominatimSearch(this.value)" onfocus="nominatimSearch(this.value)" autocomplete="off">
         <span id="searchClearBtn" style="font-size:16px;color:var(--txt3);cursor:pointer;display:none;padding:4px;flex-shrink:0" onclick="clearMapSearch()">×</span>
       </div>
@@ -236,11 +239,11 @@
       <div class="side-section-label">My Spots</div>
       <div id="sidePanelMySpots" style="display:flex;flex-direction:column;gap:2px;margin-bottom:14px;border-radius:12px;overflow:hidden"></div>
 
-      <div class="side-section-label">Land (Placer &amp; Nevada County)</div>
+      <div class="side-section-label">Land (Gold Country, Tahoe, Shasta)</div>
       <div id="sidePanelLandLayers" style="display:flex;flex-direction:column;gap:2px;margin-bottom:14px;border-radius:12px;overflow:hidden"></div>
       <div class="side-section-label">Research layers</div>
       <div id="sidePanelResearch" style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px;border-radius:12px;overflow:hidden"></div>
-      <div style="font-size:11px;color:var(--txt3);margin:0 2px 14px;line-height:1.4">Mining claims come from BLM and are approximate. Old maps and lidar are from the USGS. Placer and Nevada County only.</div>
+      <div style="font-size:11px;color:var(--txt3);margin:0 2px 14px;line-height:1.4">Mining claims come from BLM and are approximate. Lidar shading is from the USGS.</div>
       <div class="side-section-label">Trails</div>
       <div style="display:flex;flex-direction:column;gap:2px;margin-bottom:12px;border-radius:12px;overflow:hidden">
         <div onclick="toggleTrailsLayer(this)" class="side-layer-row" id="trailsToggleRow" style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:0 0 12px 12px;cursor:pointer">
@@ -1936,10 +1939,11 @@
 </div><!-- #app -->
 
 
-<script src="data.js?v=35"></script>
-<script src="mines.js?v=3"></script>
-<script src="app.js?v=40"></script>
-<script src="minemap.js?v=5"></script>
-<script src="landmap.js?v=2"></script>
+<script src="data.js?v=8c922336" defer></script>
+<script src="mines.js?v=d8998d16" defer></script>
+<script src="app.js?v=94d5d2b0" defer></script>
+<script src="minemap.js?v=f19ba11c" defer></script>
+<script src="landmap.js?v=e40d6a03" defer></script>
+<script src="offline.js?v=449ba428" defer></script>
 </body>
 </html>
